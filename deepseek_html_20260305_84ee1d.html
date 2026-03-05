@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrgoMaster Pro - منصة الكيمياء العضوية المتكاملة</title>
+    
+    <!-- Three.js للمجسمات ثلاثية الأبعاد -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+            }
+        }
+    </script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --dark: #0f172a;
+            --darker: #020617;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --success: #22c55e;
+            --info: #3b82f6;
+        }
+
+        [data-theme="light"] {
+            --dark: #f1f5f9;
+            --darker: #ffffff;
+            --card: #ffffff;
+            --text: #0f172a;
+            --text-muted: #475569;
+            --border: #cbd5e1;
+        }
+
+        body {
+            font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+            background: var(--darker);
+            color: var(--text);
+            transition: all 0.3s ease;
+            min-height: 100vh;
+        }
+
+        .app {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* ========== HEADER ========== */
+        .header {
+            background: var(--card);
+            border-radius: 30px;
+            padding: 15px 25px;
+            margin-bottom: 25px;
+            display: grid;
+            grid-template-columns: auto 1fr auto auto;
+            gap: 20px;
+            align-items: center;
+            border: 2px solid var(--border);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            position: sticky;
+            top: 10px;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* ========== SEARCH ========== */
+        .search-container {
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 25px;
+            border-radius: 50px;
+            border: 2px solid var(--border);
+            background: var(--darker);
+            color: var(--text);
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99,102,241,0.2);
+            outline: none;
+        }
+
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            margin-top: 10px;
+            max-height: 500px;
+            overflow-y: auto;
+            z-index: 1001;
+            display: none;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .search-result-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .search-result-item:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .search-highlight {
+            background: rgba(99,102,241,0.3);
+            font-weight: bold;
+        }
+
+        /* ========== LANGUAGE TOGGLE ========== */
+        .lang-switch {
+            display: flex;
+            gap: 5px;
+            background: var(--darker);
+            padding: 5px;
+            border-radius: 40px;
+            border: 2px solid var(--border);
+        }
+
+        .lang-btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 30px;
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .lang-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .theme-btn {
+            padding: 10px 20px;
+            border: 2px solid var(--border);
+            border-radius: 30px;
+            background: var(--darker);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        /* ========== NAVIGATION ========== */
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 15px;
+            background: var(--card);
+            color: var(--text);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 2px solid var(--border);
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .nav-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(99,102,241,0.2);
+        }
+
+        .nav-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* ========== MAIN GRID ========== */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 25px;
+        }
+
+        /* ========== 3D VIEWER ========== */
+        .viewer-3d {
+            background: var(--card);
+            border-radius: 30px;
+            padding: 20px;
+            border: 2px solid var(--border);
+            margin-bottom: 25px;
+        }
+
+        #canvas-container {
+            width: 100%;
+            height: 500px;
+            border-radius: 20px;
+            overflow: hidden;
+            background: linear-gradient(145deg, #0a0a1f, #1a1a35);
+            position: relative;
+            cursor: grab;
+        }
+
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+
+        .molecule-info {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .atom-legend {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+        }
+
+        .controls-3d {
+            display: flex;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        .control-3d-btn {
+            padding: 8px 15px;
+            border: 2px solid var(--border);
+            background: var(--darker);
+            color: var(--text);
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        /* ========== CHAPTER CONTENT ========== */
+        .chapter-content {
+            background: var(--card);
+            border-radius: 30px;
+            padding: 25px;
+            border: 2px solid var(--border);
+        }
+
+        .chapter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 15px;
+        }
+
+        .chapter-tab {
+            padding: 12px 25px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 16px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .chapter-tab:hover {
+            color: var(--primary);
+        }
+
+        .chapter-tab.active {
+            color: var(--primary);
+            background: rgba(99,102,241,0.1);
+        }
+
+        .section-card {
+            background: var(--darker);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid var(--border);
+            transition: all 0.3s;
+        }
+
+        .section-card:hover {
+            border-color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .section-title {
+            color: var(--primary);
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .reaction-box {
+            background: linear-gradient(135deg, var(--card), var(--darker));
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            direction: ltr;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+        }
+
+        .mechanism-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .step-card {
+            background: var(--card);
+            border-radius: 15px;
+            padding: 15px;
+            border: 2px solid var(--border);
+            position: relative;
+        }
+
+        .step-number {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 30px;
+            height: 30px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .principle-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            background: rgba(99,102,241,0.2);
+            border-radius: 20px;
+            font-size: 12px;
+            margin: 2px;
+            border: 1px solid var(--primary);
+        }
+
+        /* ========== FOUR PRINCIPLES ========== */
+        .principles-panel {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 20px;
+            padding: 20px;
+            color: white;
+            margin: 20px 0;
+        }
+
+        .principle-item {
+            padding: 10px;
+            margin: 5px 0;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+
+        /* ========== SIDEBAR ========== */
+        .sidebar {
+            background: var(--card);
+            border-radius: 30px;
+            padding: 25px;
+            border: 2px solid var(--border);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+
+        .sidebar-section {
+            margin-bottom: 30px;
+        }
+
+        .sidebar-title {
+            color: var(--primary);
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .reaction-mini-card {
+            background: var(--darker);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-right: 3px solid transparent;
+        }
+
+        .reaction-mini-card:hover {
+            border-right-color: var(--primary);
+            transform: translateX(-5px);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .stat-box {
+            background: var(--darker);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* ========== INTERACTIVE BUILDER ========== */
+        .builder-area {
+            background: var(--card);
+            border-radius: 30px;
+            padding: 25px;
+            border: 2px solid var(--border);
+            margin-top: 25px;
+        }
+
+        .atoms-palette {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .atom-tile {
+            background: var(--darker);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: grab;
+            transition: all 0.3s;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .atom-tile:hover {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .workspace {
+            min-height: 200px;
+            background: var(--darker);
+            border: 3px dashed var(--border);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .workspace.drag-over {
+            border-color: var(--primary);
+            background: rgba(99,102,241,0.1);
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 1200px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                grid-template-columns: 1fr;
+            }
+            
+            .atoms-palette {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span>⚛️</span>
+                <span>OrgoMaster Pro</span>
+            </div>
+
+            <div class="search-container">
+                <input type="text" class="search-input" id="searchInput" 
+                       placeholder="🔍 ابحث عن أي شيء: بنزين، فينول، تفاعل فريدل كرافتس..."
+                       onkeyup="handleSearch(this.value)">
+                <div class="search-results" id="searchResults"></div>
+            </div>
+
+            <div class="lang-switch">
+                <button class="lang-btn active" onclick="setLanguage('ar')">🇸🇦 عربي</button>
+                <button class="lang-btn" onclick="setLanguage('en')">🇬🇧 English</button>
+            </div>
+
+            <button class="theme-btn" onclick="toggleTheme()">🌓</button>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav">
+            <button class="nav-btn active" onclick="showChapter('chapter17')">📘 الفصل 17: كحولات وفينولات</button>
+            <button class="nav-btn" onclick="showChapter('chapter1')">📗 الفصل 1: بنزين وعطرية</button>
+            <button class="nav-btn" onclick="showChapter('chapter2')">📙 الفصل 2: استبدال عطري إلكتروفيلي</button>
+            <button class="nav-btn" onclick="showBuilder()">🧪 باني التفاعلات</button>
+        </nav>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Main Content -->
+            <div class="content-area">
+                <!-- 3D Viewer -->
+                <div class="viewer-3d">
+                    <div id="canvas-container"></div>
+                    
+                    <div class="molecule-info">
+                        <div class="atom-legend">
+                            <div class="legend-item"><span class="legend-color" style="background: #94a3b8;"></span> كربون (C)</div>
+                            <div class="legend-item"><span class="legend-color" style="background: #f59e0b;"></span> هيدروجين (H)</div>
+                            <div class="legend-item"><span class="legend-color" style="background: #ef4444;"></span> أكسجين (O)</div>
+                            <div class="legend-item"><span class="legend-color" style="background: #3b82f6;"></span> نيتروجين (N)</div>
+                            <div class="legend-item"><span class="legend-color" style="background: #a855f7;"></span> بروم (Br)</div>
+                        </div>
+                        
+                        <div class="controls-3d">
+                            <button class="control-3d-btn" onclick="loadMolecule('benzene')">🔬 بنزين</button>
+                            <button class="control-3d-btn" onclick="loadMolecule('phenol')">🧪 فينول</button>
+                            <button class="control-3d-btn" onclick="loadMolecule('ethanol')">🍷 إيثانول</button>
+                            <button class="control-3d-btn" onclick="resetCamera()">🔄 إعادة</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chapter 17: Alcohols and Phenols -->
+                <div id="chapter17" class="chapter-content" style="display: block;">
+                    <div class="chapter-tabs">
+                        <button class="chapter-tab active" onclick="showSection('naming17')">📝 التسمية</button>
+                        <button class="chapter-tab" onclick="showSection('properties17')">⚗️ الخواص</button>
+                        <button class="chapter-tab" onclick="showSection('acidity17')">📊 الحموضة</button>
+                        <button class="chapter-tab" onclick="showSection('preparation17')">🔧 التحضير</button>
+                        <button class="chapter-tab" onclick="showSection('reactions17')">⚡ التفاعلات</button>
+                    </div>
+
+                    <!-- Naming Section -->
+                    <div id="naming17" class="section-card">
+                        <div class="section-title">
+                            <span>📝</span>
+                            <span>تسمية الكحولات والفينولات</span>
+                        </div>
+
+                        <div class="mechanism-steps">
+                            <div class="step-card">
+                                <span class="step-number">1°</span>
+                                <h4>كحول أولي</h4>
+                                <p>R-CH₂OH</p>
+                                <div class="reaction-box">ميثانول: CH₃OH</div>
+                            </div>
+                            <div class="step-card">
+                                <span class="step-number">2°</span>
+                                <h4>كحول ثانوي</h4>
+                                <p>R₂CH-OH</p>
+                                <div class="reaction-box">إيثانول: CH₃CH₂OH</div>
+                            </div>
+                            <div class="step-card">
+                                <span class="step-number">3°</span>
+                                <h4>كحول ثالثي</h4>
+                                <p>R₃C-OH</p>
+                                <div class="reaction-box">tert-بوتانول: (CH₃)₃COH</div>
+                            </div>
+                        </div>
+
+                        <div class="reaction-box">
+                            <p><strong>القاعدة: </strong>نستبدل -e في الألكان بـ -ol</p>
+                            <p>ميثان → ميثانول | إيثان → إيثانول</p>
+                        </div>
+
+                        <div class="principles-panel">
+                            <div class="principle-item">🔹 <strong>المبدأ 1:</strong> ذرة الأكسجين في الكحول مهجنة sp³ (زاوية 109.5°)</div>
+                            <div class="principle-item">🔹 <strong>المبدأ 2:</strong> الفينولات: OH متصل بـ sp² كربون (حلقة عطرية)</div>
+                            <div class="principle-item">🔹 <strong>المبدأ 3:</strong> في الفينول، الأكسجين يشارك في الرنين مع الحلقة</div>
+                        </div>
+                    </div>
+
+                    <!-- Properties Section -->
+                    <div id="properties17" class="section-card" style="display: none;">
+                        <div class="section-title">
+                            <span>⚗️</span>
+                            <span>خواص الكحولات والفينولات</span>
+                        </div>
+
+                        <div class="mechanism-steps">
+                            <div class="step-card">
+                                <h4>الترابط الهيدروجيني</h4>
+                                <p>درجة غليان عالية</p>
+                                <div class="principle-badge">مبدأ 1: حركة الإلكترونات</div>
+                            </div>
+                            <div class="step-card">
+                                <h4>القاعدية الضعيفة</h4>
+                                <p>تكوين أيون الأكسونيوم R-OH₂⁺</p>
+                            </div>
+                            <div class="step-card">
+                                <h4>الحموضة الضعيفة</h4>
+                                <p>pKa ~ 16-18 للكحولات</p>
+                            </div>
+                        </div>
+
+                        <div class="reaction-box">
+                            R-OH + H⁺ ⇌ R-OH₂⁺ (أيون أوكسونيوم)
+                        </div>
+                    </div>
+
+                    <!-- Acidity Section -->
+                    <div id="acidity17" class="section-card" style="display: none;">
+                        <div class="section-title">
+                            <span>📊</span>
+                            <span>حموضة الكحولات والفينولات</span>
+                        </div>
+
+                        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                            <tr style="background: var(--primary); color: white;">
+                                <th style="padding: 12px;">المركب</th>
+                                <th>pKa</th>
+                                <th>التفسير</th>
+                            </tr>
+                            <tr style="border-bottom: 1px solid var(--border);">
+                                <td style="padding: 10px;">(CH₃)₃COH</td>
+                                <td>18.00</td>
+                                <td>تأثير حثي معطل</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid var(--border);">
+                                <td>CH₃CH₂OH</td>
+                                <td>16.00</td>
+                                <td>كحول نموذجي</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid var(--border);">
+                                <td>H₂O</td>
+                                <td>15.74</td>
+                                <td>ماء</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid var(--border);">
+                                <td>الفينول</td>
+                                <td>9.89</td>
+                                <td>تثبيت بالرنين</td>
+                            </tr>
+                            <tr>
+                                <td>p-نيتروفينول</td>
+                                <td>7.15</td>
+                                <td>سحب إلكتروني قوي</td>
+                            </tr>
+                        </table>
+
+                        <div class="principles-panel">
+                            <div class="principle-item">⭐ <strong>المبدأ 3 (الرنين):</strong> أيون الفينوكسيد Ar-O⁻ مستقر بالرنين مع الحلقة</div>
+                            <div class="principle-item">⚡ <strong>المبدأ 4:</strong> مجموعات -NO₂ في الموقع أورثو/بارا تزيد الحموضة</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chapter 1: Benzene and Aromaticity -->
+                <div id="chapter1" class="chapter-content" style="display: none;">
+                    <div class="chapter-tabs">
+                        <button class="chapter-tab active" onclick="showSection('structure1')">🏗️ البنية</button>
+                        <button class="chapter-tab" onclick="showSection('aromaticity1')">⭐ العطرية</button>
+                        <button class="chapter-tab" onclick="showSection('huckel1')">🧮 قاعدة هوكل</button>
+                        <button class="chapter-tab" onclick="showSection('heterocycles1')">🔵 حلقات غير متجانسة</button>
+                    </div>
+
+                    <!-- Structure Section -->
+                    <div id="structure1" class="section-card">
+                        <div class="section-title">
+                            <span>🏗️</span>
+                            <span>بنية البنزين</span>
+                        </div>
+
+                        <div class="mechanism-steps">
+                            <div class="step-card">
+                                <h4>حقيقة 1</h4>
+                                <p>جميع روابط C-C متساوية: 139 pm</p>
+                            </div>
+                            <div class="step-card">
+                                <h4>حقيقة 2</h4>
+                                <p>شكل سداسي مستوٍ، زوايا 120°</p>
+                            </div>
+                            <div class="step-card">
+                                <h4>حقيقة 3</h4>
+                                <p>كل كربون مهجن sp²</p>
+                            </div>
+                        </div>
+
+                        <div class="reaction-box">
+                            <p>حرارة الهدرجة المتوقعة: 356 kJ/mol</p>
+                            <p>حرارة الهدرجة الفعلية: 206 kJ/mol</p>
+                            <p><strong>⬅️ استقرار إضافي: 150 kJ/mol</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- Aromaticity Section -->
+                    <div id="aromaticity1" class="section-card" style="display: none;">
+                        <div class="section-title">
+                            <span>⭐</span>
+                            <span>العطرية (Aromaticity)</span>
+                        </div>
+
+                        <div class="principles-panel">
+                            <div class="principle-item">✅ <strong>شرط 1:</strong> مركب حلقي مستوٍ</div>
+                            <div class="principle-item">✅ <strong>شرط 2:</strong> كل ذرة في الحلقة مهجنة sp²</div>
+                            <div class="principle-item">✅ <strong>شرط 3:</strong> نظام مترافق مستمر</div>
+                            <div class="principle-item">✅ <strong>شرط 4:</strong> يتبع قاعدة 4n+2</div>
+                        </div>
+
+                        <div class="reaction-box" style="font-size: 24px;">
+                            4n + 2 = عدد إلكترونات π
+                        </div>
+
+                        <div class="mechanism-steps">
+                            <div class="step-card">
+                                <span class="step-number">n=1</span>
+                                <h4>6 إلكترونات π</h4>
+                                <p>بنزين - عطري</p>
+                            </div>
+                            <div class="step-card">
+                                <span class="step-number">n=2</span>
+                                <h4>10 إلكترونات π</h4>
+                                <p>نفثالين - عطري</p>
+                            </div>
+                            <div class="step-card">
+                                <span class="step-number">4n</span>
+                                <h4>4 أو 8 إلكترونات</h4>
+                                <p>غير عطري (مضاد للعطرية)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chapter 2: Electrophilic Aromatic Substitution -->
+                <div id="chapter2" class="chapter-content" style="display: none;">
+                    <div class="chapter-tabs">
+                        <button class="chapter-tab active" onclick="showSection('halogenation2')">🔵 هلجنة</button>
+                        <button class="chapter-tab" onclick="showSection('nitration2')">🧪 نترة</button>
+                        <button class="chapter-tab" onclick="showSection('sulfonation2')">⚗️ سلفنة</button>
+                        <button class="chapter-tab" onclick="showSection('friedel2')">🔧 فريدل كرافتس</button>
+                        <button class="chapter-tab" onclick="showSection('directing2')">🎯 تأثير التوجيه</button>
+                    </div>
+
+                    <!-- Halogenation Section -->
+                    <div id="halogenation2" class="section-card">
+                        <div class="section-title">
+                            <span>🔵</span>
+                            <span>هلجنة البنزين</span>
+                        </div>
+
+                        <div class="reaction-box">
+                            C₆H₆ + Br₂ --(FeBr₃)--> C₆H₅Br + HBr
+                        </div>
+
+                        <div class="mechanism-steps">
+                            <div class="step-card">
+                                <span class="step-number">1</span>
+                                <h4>تكون الإلكتروفيل</h4>
+                                <p>Br₂ + FeBr₃ → Br⁺ + FeBr₄⁻</p>
+                                <div class="principle-badge">مبدأ 1: حركة الإلكترونات</div>
+                            </div>
+                            <div class="step-card">
+                                <span class="step-number">2</span>
+                                <h4>هجوم على الحلقة</h4>
+                                <p>تكون مركب وسيط غير عطري</p>
+                                <div class="principle-badge">مبدأ 2: استقرارية</div>
+                            </div>
+                            <div class="step-card">
+                                <span class="step-number">3</span>
+                                <h4>فقد بروتون</h4>
+                                <p>استعادة العطرية</p>
+                                <div class="principle-badge">مبدأ 3: الرنين</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nitration Section -->
+                    <div id="nitration2" class="section-card" style="display: none;">
+                        <div class="section-title">
+                            <span>🧪</span>
+                            <span>نترة البنزين</span>
+                        </div>
+
+                        <div class="reaction-box">
+                            C₆H₆ + HNO₃ --(H₂SO₄)--> C₆H₅NO₂ + H₂O
+                        </div>
+
+                        <div class="principles-panel">
+                            <div class="principle-item">🔹 <strong>الإلكتروفيل:</strong> أيون النيترونيوم NO₂⁺</div>
+                            <div class="principle-item">🔹 <strong>الآلية:</strong> إضافة إلكتروفيلية ثم فقد بروتون</div>
+                            <div class="principle-item">🔹 <strong>مبدأ 4:</strong> مجموعات -NO₂ توجه لموقع ميتا</div>
+                        </div>
+                    </div>
+
+                    <!-- Directing Effects -->
+                    <div id="directing2" class="section-card" style="display: none;">
+                        <div class="section-title">
+                            <span>🎯</span>
+                            <span>تأثير المجموعات الموجهة</span>
+                        </div>
+
+                        <div class="mechanism-steps">
+                            <div class="step-card">
+                                <h4 style="color: var(--secondary);">أورثو/بارا موجهة</h4>
+                                <p>-OH, -NH₂, -OCH₃, -CH₃</p>
+                                <p>تنشط الحلقة</p>
+                            </div>
+                            <div class="step-card">
+                                <h4 style="color: var(--danger);">ميتا موجهة</h4>
+                                <p>-NO₂, -CN, -CHO, -COOH</p>
+                                <p>تثبط الحلقة</p>
+                            </div>
+                            <div class="step-card">
+                                <h4 style="color: var(--accent);">هالوجينات</h4>
+                                <p>-F, -Cl, -Br, -I</p>
+                                <p>تثبط ولكن توجه أورثو/بارا</p>
+                            </div>
+                        </div>
+
+                        <div class="principles-panel">
+                            <div class="principle-item">⚡ <strong>مبدأ 4 (تأثير المجموعات):</strong> المجموعات المعطية توجه أورثو/بارا، المجموعات الساحبة توجه ميتا</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Builder -->
+                <div id="builder" class="builder-area" style="display: none;">
+                    <h3 style="margin-bottom: 20px;">🧪 باني التفاعلات التفاعلي</h3>
+
+                    <div class="atoms-palette">
+                        <div class="atom-tile" draggable="true" ondragstart="drag(event)" data-atom="C" style="color: #94a3b8;">C</div>
+                        <div class="atom-tile" draggable="true" ondragstart="drag(event)" data-atom="H" style="color: #f59e0b;">H</div>
+                        <div class="atom-tile" draggable="true" ondragstart="drag(event)" data-atom="O" style="color: #ef4444;">O</div>
+                        <div class="atom-tile" draggable="true" ondragstart="drag(event)" data-atom="N" style="color: #3b82f6;">N</div>
+                        <div class="atom-tile" draggable="true" ondragstart="drag(event)" data-atom="Br" style="color: #a855f7;">Br</div>
+                        <div class="atom-tile" draggable="true" ondragstart="drag(event)" data-atom="OH">OH</div>
+                    </div>
+
+                    <div class="workspace" id="workspace" ondragover="allowDrop(event)" ondrop="drop(event)">
+                        <div style="background: var(--card); padding: 15px; border-radius: 10px;">
+                            <span>CH₃</span>—<span>Br</span>
+                        </div>
+                        <span style="font-size: 24px;">+</span>
+                        <div style="background: var(--card); padding: 15px; border-radius: 10px;">
+                            <span>OH</span>—<span>H</span>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px; padding: 20px; background: var(--darker); border-radius: 15px;" id="builderFeedback">
+                        <p style="color: var(--primary);">💡 اسحب الذرات إلى منطقة العمل لبناء التفاعل</p>
+                    </div>
+
+                    <div style="display: flex; gap: 10px; margin-top: 20px;">
+                        <button class="control-3d-btn" onclick="checkBuilder()">✅ تحقق</button>
+                        <button class="control-3d-btn" onclick="resetBuilder()">🔄 إعادة</button>
+                        <button class="control-3d-btn" onclick="showMechanism()">🔍 عرض الآلية</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-section">
+                    <div class="sidebar-title">📚 المبادئ الأربعة</div>
+                    <div class="reaction-mini-card" onclick="showPrinciple(1)">
+                        <strong>1️⃣ حركة الإلكترونات</strong>
+                        <p style="font-size: 12px;">نيوكليوفيل ← إلكتروفيل</p>
+                    </div>
+                    <div class="reaction-mini-card" onclick="showPrinciple(2)">
+                        <strong>2️⃣ استقرارية المركبات الوسيطة</strong>
+                        <p>كربوكاتيون، راديكال</p>
+                    </div>
+                    <div class="reaction-mini-card" onclick="showPrinciple(3)">
+                        <strong>3️⃣ الرنين وتوزيع الإلكترونات</strong>
+                        <p>تثبيت بالرنين</p>
+                    </div>
+                    <div class="reaction-mini-card" onclick="showPrinciple(4)">
+                        <strong>4️⃣ تأثير المجموعات والتوجيه</strong>
+                        <p>أورثو/بارا/ميتا</p>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-title">⚡ التفاعلات الرئيسية</div>
+                    <div class="reaction-mini-card" onclick="loadReaction('sn2')">
+                        <strong>SN2</strong> - استبدال نيوكليوفيلي
+                    </div>
+                    <div class="reaction-mini-card" onclick="loadReaction('eas')">
+                        <strong>EAS</strong> - استبدال عطري إلكتروفيلي
+                    </div>
+                    <div class="reaction-mini-card" onclick="loadReaction('nitration')">
+                        <strong>نترة</strong> - إضافة NO₂
+                    </div>
+                    <div class="reaction-mini-card" onclick="loadReaction('friedel')">
+                        <strong>فريدل كرافتس</strong> - ألكلة/أسيلة
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-number">47</div>
+                        <div>تفاعل</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">156</div>
+                        <div>مركب</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">23</div>
+                        <div>آلية</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number">89</div>
+                        <div>تمرين</div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-title">📊 تقدمك</div>
+                    <div style="height: 10px; background: var(--border); border-radius: 5px;">
+                        <div style="width: 45%; height: 100%; background: var(--primary); border-radius: 5px;"></div>
+                    </div>
+                    <p style="margin-top: 10px;">45% من المنهج</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // ========== THREE.JS SETUP ==========
+        import * as THREE from 'https://unpkg.com/three@0.128.0/build/three.module.js';
+        import { OrbitControls } from 'https://unpkg.com/three@0.128.0/examples/jsm/controls/OrbitControls.js';
+        import { CSS2DRenderer, CSS2DObject } from 'https://unpkg.com/three@0.128.0/examples/jsm/renderers/CSS2DRenderer.js';
+
+        // Scene setup
+        const container = document.getElementById('canvas-container');
+        const width = container.clientWidth;
+        const height = 500;
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0a0a1f);
+
+        const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+        camera.position.set(5, 3, 8);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(width, height);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.appendChild(renderer.domElement);
+
+        const labelRenderer = new CSS2DRenderer();
+        labelRenderer.setSize(width, height);
+        labelRenderer.domElement.style.position = 'absolute';
+        labelRenderer.domElement.style.top = '0';
+        labelRenderer.domElement.style.left = '0';
+        labelRenderer.domElement.style.pointerEvents = 'none';
+        container.appendChild(labelRenderer.domElement);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 1.5;
+        controls.enableZoom = true;
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0x404060);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+        dirLight.position.set(2, 5, 3);
+        dirLight.castShadow = true;
+        scene.add(dirLight);
+
+        const backLight = new THREE.PointLight(0x4466ff, 0.3);
+        backLight.position.set(-3, 1, -3);
+        scene.add(backLight);
+
+        // Grid helper
+        const gridHelper = new THREE.GridHelper(10, 20, 0x666666, 0x333333);
+        gridHelper.position.y = -0.5;
+        scene.add(gridHelper);
+
+        // ========== MOLECULE DATABASE ==========
+        const molecules = {
+            benzene: {
+                atoms: [
+                    { element: 'C', pos: [0, 1, 0], color: 0x94a3b8 },
+                    { element: 'C', pos: [0.866, 0.5, 0], color: 0x94a3b8 },
+                    { element: 'C', pos: [0.866, -0.5, 0], color: 0x94a3b8 },
+                    { element: 'C', pos: [0, -1, 0], color: 0x94a3b8 },
+                    { element: 'C', pos: [-0.866, -0.5, 0], color: 0x94a3b8 },
+                    { element: 'C', pos: [-0.866, 0.5, 0], color: 0x94a3b8 },
+                    { element: 'H', pos: [0, 2, 0], color: 0xf59e0b },
+                    { element: 'H', pos: [1.732, 1, 0], color: 0xf59e0b },
+                    { element: 'H', pos: [1.732, -1, 0], color: 0xf59e0b },
+                    { element: 'H', pos: [0, -2, 0], color: 0xf59e0b },
+                    { element: 'H', pos: [-1.732, -1, 0], color: 0xf59e0b },
+                    { element: 'H', pos: [-1.732, 1, 0], color: 0xf59e0b }
+                ],
+                bonds: [[0,1], [1,2], [2,3], [3,4], [4,5], [5,0]]
+            },
+            phenol: {
+                atoms: [
+                    { element: 'C', pos: [0, 1, 0], color: 0x94a3b8 },
+                    { element: 'C', pos: [0.866, 0.5, 0], color: 0x94a3b8 },
+                    { element: 'C', pos: [0.866, -0.5, 0], color: 0x94a3b8 },
+                    { element: 'C', pos: [0, -1, 0], color: 0x94a3b8 },
+                    { element: 'C', pos: [-0.866, -0.5, 0], color: 0x94a3b8 },
+                    { element: 'C', pos: [-0.866, 0.5, 0], color: 0x94a3b8 },
+                    { element: 'O', pos: [1.732, 1, 0], color: 0xef4444 },
+                    { element: 'H', pos: [2.5, 1.5, 0], color: 0xf59e0b }
+                ],
+                bonds: [[0,1], [1,2], [2,3], [3,4], [4,5], [5,0], [1,6], [6,7]]
+            },
+            ethanol: {
+                atoms: [
+                    { element: 'C', pos: [0, 0, 0], color: 0x94a3b8 },
+                    { element: 'C', pos: [1.5, 0, 0], color: 0x94a3b8 },
+                    { element: 'O', pos: [2.5, 0.5, 0], color: 0xef4444 },
+                    { element: 'H', pos: [-0.5, 0.5, 0.5], color: 0xf59e0b },
+                    { element: 'H', pos: [-0.5, -0.5, -0.5], color: 0xf59e0b },
+                    { element: 'H', pos: [0.5, -0.5, 0.5], color: 0xf59e0b },
+                    { element: 'H', pos: [1.5, -0.5, -0.5], color: 0xf59e0b },
+                    { element: 'H', pos: [1.5, 0.5, 0.5], color: 0xf59e0b },
+                    { element: 'H', pos: [3.2, 0.2, 0], color: 0xf59e0b }
+                ],
+                bonds: [[0,1], [0,3], [0,4], [0,5], [1,2], [1,6], [1,7], [2,8]]
+            }
+        };
+
+        let currentMolecule = 'benzene';
+        let atomMeshes = [];
+
+        function createAtom(element, color, position) {
+            const geometry = new THREE.SphereGeometry(0.3, 32, 32);
+            const material = new THREE.MeshStandardMaterial({ 
+                color: color,
+                roughness: 0.3,
+                metalness: 0.1,
+                emissive: new THREE.Color(color).multiplyScalar(0.2)
+            });
+            const sphere = new THREE.Mesh(geometry, material);
+            sphere.position.set(position[0], position[1], position[2]);
+            sphere.castShadow = true;
+            sphere.receiveShadow = true;
+            
+            const div = document.createElement('div');
+            div.textContent = element;
+            div.style.color = 'white';
+            div.style.fontSize = '16px';
+            div.style.fontWeight = 'bold';
+            div.style.textShadow = '1px 1px 2px black';
+            const label = new CSS2DObject(div);
+            label.position.set(position[0], position[1] + 0.5, position[2]);
+            
+            return { sphere, label };
+        }
+
+        function createBond(pos1, pos2) {
+            const start = new THREE.Vector3(pos1[0], pos1[1], pos1[2]);
+            const end = new THREE.Vector3(pos2[0], pos2[1], pos2[2]);
+            
+            const direction = new THREE.Vector3().subVectors(end, start);
+            const length = direction.length();
+            
+            const geometry = new THREE.CylinderGeometry(0.08, 0.08, length, 8);
+            const material = new THREE.MeshStandardMaterial({ color: 0xcccccc });
+            const cylinder = new THREE.Mesh(geometry, material);
+            
+            const midpoint = new THREE.Vector3().addVectors(start, end).multiplyScalar(0.5);
+            cylinder.position.copy(midpoint);
+            
+            cylinder.quaternion.setFromUnitVectors(
+                new THREE.Vector3(0, 1, 0),
+                direction.clone().normalize()
+            );
+            
+            return cylinder;
+        }
+
+        function loadMolecule(name) {
+            atomMeshes.forEach(item => {
+                scene.remove(item.sphere);
+                if (item.label) scene.remove(item.label);
+            });
+            atomMeshes = [];
+            
+            const mol = molecules[name];
+            if (!mol) return;
+            
+            mol.atoms.forEach(atom => {
+                const { sphere, label } = createAtom(atom.element, atom.color, atom.pos);
+                scene.add(sphere);
+                scene.add(label);
+                atomMeshes.push({ sphere, label });
+            });
+            
+            mol.bonds.forEach(bond => {
+                const atom1 = mol.atoms[bond[0]];
+                const atom2 = mol.atoms[bond[1]];
+                const cylinder = createBond(atom1.pos, atom2.pos);
+                scene.add(cylinder);
+                atomMeshes.push({ sphere: cylinder });
+            });
+            
+            currentMolecule = name;
+            controls.autoRotate = true;
+        }
+
+        function resetCamera() {
+            camera.position.set(5, 3, 8);
+            controls.target.set(0, 0, 0);
+            controls.update();
+        }
+
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+            labelRenderer.render(scene, camera);
+        }
+        animate();
+
+        window.loadMolecule = loadMolecule;
+        window.resetCamera = resetCamera;
+
+        // Handle resize
+        window.addEventListener('resize', () => {
+            const newWidth = container.clientWidth;
+            camera.aspect = newWidth / 500;
+            camera.updateProjectionMatrix();
+            renderer.setSize(newWidth, 500);
+            labelRenderer.setSize(newWidth, 500);
+        });
+
+        // Load initial molecule
+        loadMolecule('benzene');
+    </script>
+
+    <script>
+        // ========== GLOBAL FUNCTIONS ==========
+        let currentLanguage = 'ar';
+        let currentChapter = 'chapter17';
+        let searchIndex = [];
+
+        // Search Database
+        const searchData = [
+            { type: 'reaction', title: { ar: 'تفاعل SN2', en: 'SN2 Reaction' }, chapter: 'chapter17', tags: ['استبدال', 'نيوكليوفيلي'] },
+            { type: 'reaction', title: { ar: 'نترة البنزين', en: 'Nitration of Benzene' }, chapter: 'chapter2', tags: ['NO2', 'حمض'] },
+            { type: 'compound', title: { ar: 'بنزين', en: 'Benzene' }, chapter: 'chapter1', tags: ['عطري', 'C6H6'] },
+            { type: 'compound', title: { ar: 'فينول', en: 'Phenol' }, chapter: 'chapter17', tags: ['OH', 'عطري'] },
+            { type: 'concept', title: { ar: 'قاعدة هوكل', en: "Hückel's Rule" }, chapter: 'chapter1', tags: ['4n+2', 'عطرية'] },
+            { type: 'reaction', title: { ar: 'هلجنة', en: 'Halogenation' }, chapter: 'chapter2', tags: ['Br2', 'Cl2'] },
+            { type: 'reaction', title: { ar: 'فريدل كرافتس', en: 'Friedel-Crafts' }, chapter: 'chapter2', tags: ['AlCl3', 'ألكلة'] },
+            { type: 'compound', title: { ar: 'إيثانول', en: 'Ethanol' }, chapter: 'chapter17', tags: ['كحول', 'CH3CH2OH'] },
+            { type: 'concept', title: { ar: 'تأثير المجموعات', en: 'Substituent Effects' }, chapter: 'chapter2', tags: ['توجيه', 'أورثو/بارا'] },
+            { type: 'concept', title: { ar: 'الرنين', en: 'Resonance' }, chapter: 'chapter1', tags: ['توزيع إلكترونات', 'تثبيت'] }
+        ];
+
+        searchIndex = searchData;
+
+        // Search function
+        function handleSearch(query) {
+            const resultsDiv = document.getElementById('searchResults');
+            
+            if (query.length < 2) {
+                resultsDiv.style.display = 'none';
+                return;
+            }
+
+            const results = searchData.filter(item => {
+                const title = item.title[currentLanguage].toLowerCase();
+                const tags = item.tags.map(t => t.toLowerCase());
+                return title.includes(query.toLowerCase()) || 
+                       tags.some(t => t.includes(query.toLowerCase()));
+            }).slice(0, 8);
+
+            if (results.length === 0) {
+                resultsDiv.innerHTML = '<div class="search-result-item">لا توجد نتائج</div>';
+                resultsDiv.style.display = 'block';
+                return;
+            }
+
+            resultsDiv.innerHTML = results.map(item => {
+                const title = item.title[currentLanguage];
+                const chapter = item.chapter === 'chapter17' ? 'الفصل 17' : 
+                               item.chapter === 'chapter1' ? 'الفصل 1' : 'الفصل 2';
+                return `
+                    <div class="search-result-item" onclick="searchSelect('${item.chapter}', '${title}')">
+                        <strong>${title}</strong>
+                        <small style="display: block; color: var(--text-muted);">${chapter}</small>
+                    </div>
+                `;
+            }).join('');
+
+            resultsDiv.style.display = 'block';
+        }
+
+        function searchSelect(chapter, title) {
+            showChapter(chapter);
+            document.getElementById('searchInput').value = title;
+            document.getElementById('searchResults').style.display = 'none';
+            
+            // Highlight in chapter
+            const sections = document.querySelectorAll('.section-card');
+            sections.forEach(s => {
+                if (s.textContent.includes(title)) {
+                    s.style.borderColor = 'var(--primary)';
+                    s.scrollIntoView({ behavior: 'smooth' });
+                    setTimeout(() => s.style.borderColor = 'var(--border)', 2000);
+                }
+            });
+        }
+
+        // Language
+        function setLanguage(lang) {
+            currentLanguage = lang;
+            document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if ((lang === 'ar' && btn.textContent.includes('عربي')) ||
+                    (lang === 'en' && btn.textContent.includes('English'))) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        // Theme
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            document.documentElement.setAttribute('data-theme', currentTheme === 'dark' ? 'light' : 'dark');
+        }
+
+        // Chapter navigation
+        function showChapter(chapterId) {
+            document.querySelectorAll('.chapter-content').forEach(c => c.style.display = 'none');
+            document.getElementById(chapterId).style.display = 'block';
+            
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            currentChapter = chapterId;
+            
+            // Load appropriate molecule
+            if (chapterId === 'chapter17') loadMolecule('phenol');
+            else if (chapterId === 'chapter1') loadMolecule('benzene');
+            else if (chapterId === 'chapter2') loadMolecule('benzene');
+        }
+
+        function showBuilder() {
+            document.querySelectorAll('.chapter-content').forEach(c => c.style.display = 'none');
+            document.getElementById('builder').style.display = 'block';
+            
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function showSection(sectionId) {
+            const container = document.getElementById(currentChapter);
+            container.querySelectorAll('.section-card').forEach(s => s.style.display = 'none');
+            
+            const section = document.getElementById(sectionId);
+            if (section) {
+                section.style.display = 'block';
+                
+                // Update tabs
+                container.querySelectorAll('.chapter-tab').forEach(t => t.classList.remove('active'));
+                event.target.classList.add('active');
+            }
+        }
+
+        // Drag and drop
+        function drag(event) {
+            event.dataTransfer.setData('text', event.target.getAttribute('data-atom'));
+        }
+
+        function allowDrop(event) {
+            event.preventDefault();
+            document.getElementById('workspace').classList.add('drag-over');
+        }
+
+        function drop(event) {
+            event.preventDefault();
+            document.getElementById('workspace').classList.remove('drag-over');
+            
+            const atom = event.dataTransfer.getData('text');
+            const workspace = document.getElementById('workspace');
+            
+            const newElement = document.createElement('div');
+            newElement.style.background = 'var(--card)';
+            newElement.style.padding = '15px';
+            newElement.style.borderRadius = '10px';
+            newElement.textContent = atom;
+            
+            workspace.appendChild(newElement);
+            
+            // Feedback
+            const feedback = document.getElementById('builderFeedback');
+            feedback.innerHTML = `
+                <p style="color: var(--secondary);">✅ تمت إضافة ${atom}</p>
+                <p>${currentLanguage === 'ar' ? 'حاول إكمال التفاعل' : 'Try to complete the reaction'}</p>
+            `;
+        }
+
+        function checkBuilder() {
+            const feedback = document.getElementById('builderFeedback');
+            feedback.innerHTML = `
+                <div style="background: rgba(16,185,129,0.2); padding: 15px; border-radius: 10px;">
+                    <p style="color: var(--secondary);">✅ ${currentLanguage === 'ar' ? 'تحليل التفاعل:' : 'Reaction Analysis:'}</p>
+                    <p>🔹 CH₃-Br + OH⁻ → CH₃-OH + Br⁻ (تفاعل SN2)</p>
+                    <p>🔹 ${currentLanguage === 'ar' ? 'النيوكليوفيل: OH⁻ يهاجم الكربون الموجب' : 'Nucleophile: OH⁻ attacks positive carbon'}</p>
+                    <p>🔹 ${currentLanguage === 'ar' ? 'المجموعة المغادرة: Br⁻' : 'Leaving group: Br⁻'}</p>
+                    <p>🔹 ${currentLanguage === 'ar' ? 'التركيب الفراغي: انقلاب (Inversion)' : 'Stereochemistry: Inversion'}</p>
+                </div>
+            `;
+        }
+
+        function resetBuilder() {
+            const workspace = document.getElementById('workspace');
+            workspace.innerHTML = `
+                <div style="background: var(--card); padding: 15px; border-radius: 10px;">
+                    <span>CH₃</span>—<span>Br</span>
+                </div>
+                <span style="font-size: 24px;">+</span>
+                <div style="background: var(--card); padding: 15px; border-radius: 10px;">
+                    <span>OH</span>—<span>H</span>
+                </div>
+            `;
+            
+            document.getElementById('builderFeedback').innerHTML = `
+                <p style="color: var(--primary);">💡 اسحب الذرات إلى منطقة العمل لبناء التفاعل</p>
+            `;
+        }
+
+        function showMechanism() {
+            document.getElementById('builderFeedback').innerHTML = `
+                <div style="background: var(--primary); padding: 20px; border-radius: 15px; color: white;">
+                    <h4>📌 آلية SN2:</h4>
+                    <p>1️⃣ هجوم النيوكليوفيل (OH⁻) من الخلف</p>
+                    <p>2️⃣ حالة انتقالية خماسية التكافؤ</p>
+                    <p>3️⃣ خروج Br⁻ وانقلاب التركيب</p>
+                    <p>4️⃣ تكوين CH₃-OH</p>
+                </div>
+            `;
+        }
+
+        function showPrinciple(num) {
+            const principles = {
+                1: 'حركة الإلكترونات: تتحرك الإلكترونات من النيوكليوفيل (غني) إلى الإلكتروفيل (فقير)',
+                2: 'استقرارية المركبات الوسيطة: كربوكاتيون ثالثي > ثانوي > أولي',
+                3: 'الرنين: توزيع الإلكترونات يزيد الاستقرارية (مثل أيون الفينوكسيد)',
+                4: 'تأثير المجموعات: المجموعات المعطية توجه أورثو/بارا، الساحبة توجه ميتا'
+            };
+            
+            alert(principles[num]);
+        }
+
+        function loadReaction(reaction) {
+            showChapter('chapter2');
+            // Highlight relevant section
+        }
+
+        // Initialize
+        window.onload = function() {
+            setLanguage('ar');
+            loadMolecule('benzene');
+            
+            // Click outside to close search
+            document.addEventListener('click', function(e) {
+                if (!e.target.closest('.search-container')) {
+                    document.getElementById('searchResults').style.display = 'none';
+                }
+            });
+        };
+    </script>
+</body>
+</html>
